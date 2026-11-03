@@ -22,8 +22,9 @@
    Para quitar un video, borrá su línea.
    ========================================================================== */
 const VIDEOS = [
-  'ddVLRmnK3dw',   // Short 1
+  '_tayvW2OtJo',   // Short 1
   'ulpDMl9_QSM',   // Short 2
+  
   // 'CODIGO_DEL_VIDEO',   // <- ejemplo: sacá las // y poné el código
 ];
 
