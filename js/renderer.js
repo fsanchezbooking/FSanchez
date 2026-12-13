@@ -73,6 +73,21 @@
       }
     },
 
+    /* Posiciones libres de la portada: hero.layout.pc / .cel, en % del ancho de pantalla */
+    place() {
+      const l = this.data.hero.layout || {};
+      for (const [k, sel] of Object.entries({ strip: '.strip', mid: '.hero__mid', name: '.hero__name', qp: '.qp', cta: '.lnk--cta' })) {
+        const el = document.querySelector('.hero ' + sel);
+        if (!el) continue;
+        el.dataset.mv = k;
+        for (const [dev, v] of [['pc', 'p'], ['cel', 'm']]) {
+          const [x, y] = l[dev]?.[k] || [0, 0];
+          el.style.setProperty(`--${v}x`, Number(x) || 0); el.style.setProperty(`--${v}y`, Number(y) || 0);
+        }
+        el.toggleAttribute('data-moved', !!(l.pc?.[k] || l.cel?.[k]));
+      }
+    },
+
     mount() { this.render(); this.ui(); if (this.after) this.after(); },
     ui() { if (this.onui) this.onui(); },
 
@@ -155,6 +170,7 @@
 
       for (const k of ['tag', 'sheet', 'stream', 'clip', 'plate']) document.documentElement.style.setProperty('--t-' + k, JSON.stringify(String(d.ui[k])));
       document.getElementById('app').innerHTML = hero + nav + `<main>${audio}${bio}${videos}${press}${contacto}</main><footer class="footer wrap">${T('footer')}</footer>` + dock;
+      this.place();
     }
   };
 

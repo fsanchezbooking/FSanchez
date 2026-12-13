@@ -324,3 +324,7 @@ a.ch:hover{background:var(--ac);color:var(--bg)}a.ch:hover em{color:var(--bg)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 
+
+/* Bloques de la portada movidos desde el panel */
+.hero [data-moved]{z-index:3;translate:calc(var(--px)*1vw) calc(var(--py)*1vw)}
+@media(max-width:760px){.hero [data-moved]{translate:calc(var(--mx)*1vw) calc(var(--my)*1vw)}}

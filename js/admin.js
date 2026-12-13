@@ -215,7 +215,48 @@ const GITHUB_BRANCH = 'main';
       el.append(t);
     });
   }
-  S.after = decorate;
+  S.after = () => {
+    decorate();
+    if (moving) app.querySelectorAll('.hero [data-path]').forEach((e) => (e.contentEditable = false));
+  };
+
+  /* ---------- Mover bloques de la portada (compu y celular por separado) ---------- */
+  let moving = false;
+  const device = () => (matchMedia('(max-width:760px)').matches ? 'cel' : 'pc');
+  const moveBtn = btn($('#bar'), 'Mover bloques', 'Acomodar la portada arrastrando', () => setMoving(!moving));
+  const resetBtn = btn($('#bar'), 'Posiciones originales', 'Volver al diseño original en este dispositivo', () => {
+    if (S.data.hero.layout) delete S.data.hero.layout[device()];
+    changed();
+  });
+  resetBtn.hidden = true;
+  function setMoving(v) {
+    if (!S.data) return;
+    moving = v; resetBtn.hidden = !v;
+    moveBtn.textContent = v ? 'Listo' : 'Mover bloques';
+    document.body.classList.toggle('is-moving', v);
+    S.mount();
+    if (v) { scrollTo(0, 0); status(`Arrastrá los bloques de la portada (versión ${device() === 'cel' ? 'celular' : 'compu'})`); }
+    else status(dirty ? 'Cambios sin publicar' : 'Todo publicado');
+  }
+  app.addEventListener('pointerdown', (e) => {
+    const el = moving && e.target.closest('.hero [data-mv]');
+    if (!el) return;
+    e.preventDefault();
+    const dev = device(), k = el.dataset.mv, u = innerWidth / 100, id = e.pointerId;
+    const [x0, y0] = S.data.hero.layout?.[dev]?.[k] || [0, 0];
+    const r = el.getBoundingClientRect(), h = el.closest('.hero').getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const clamp = (v, a, b) => Math.min(Math.max(0, b), Math.max(Math.min(0, a), v));   // no sale de la portada
+    const move = (ev) => {
+      if (ev.pointerId !== id) return;
+      const dx = clamp(ev.clientX - sx, h.left - r.left, h.right - r.right), dy = clamp(ev.clientY - sy, h.top - r.top, h.bottom - r.bottom);
+      const layout = (S.data.hero.layout ??= {});
+      (layout[dev] ??= {})[k] = [+(x0 + dx / u).toFixed(2), +(y0 + dy / u).toFixed(2)];
+      S.place(); mark(true);
+    };
+    const end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  });
 
   /* Texto plano, sin Enter ni HTML pegado */
   app.addEventListener('input', (e) => {
@@ -234,6 +275,7 @@ const GITHUB_BRANCH = 'main';
   // En edición los links no navegan (salvo el menú interno)
   app.addEventListener('click', (e) => {
     const a = e.target.closest('a');
+    if (moving && e.target.closest('.hero [data-mv]')) return e.preventDefault();
     if (a && (e.target.closest('[data-path]') || !(a.getAttribute('href') || '').startsWith('#'))) e.preventDefault();
   }, true);
 
