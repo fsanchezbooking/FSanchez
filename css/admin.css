@@ -23,7 +23,19 @@ body.is-admin .hero__in{pointer-events:auto}
 .m>.adm-photo{position:static;margin-top:6px}
 .adm-photo label{display:flex;align-items:center;gap:8px;color:var(--mut)}
 .adm-photo input{width:110px;accent-color:var(--ac)}
-.adm-info p{margin:0 0 8px}
+
+/* Textos editables en su lugar */
+body.is-admin .sh::before,body.is-admin .qp::before,body.is-admin .facts::before,body.is-admin .vid::before,body.is-admin .m::before{content:none}
+.adm-lbl{display:block;width:max-content;min-width:40px;margin-bottom:6px;font:500 10px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+#app .qp>.adm-lbl{position:absolute;top:3px;left:56px;margin:0}
+.adm-seg{flex:1;min-width:0;display:grid;gap:6px;align-content:start;padding:12px 8px;border:1px solid var(--line);font:500 11px var(--m);text-transform:uppercase;text-align:center}
+.adm-seg small{color:var(--mut);font-size:9px}
+.adm-seg small+span{text-transform:none}
+.adm-msg{min-height:170px;padding:12px;border:1px solid var(--line);font:400 16px/1.5 var(--b)}
+.adm-help{display:block;margin-top:6px;color:var(--mut)}
+.adm-wa{display:inline-flex;gap:4px}
+.adm-wa>.adm-ctl{position:static}
+@media(max-width:760px){body.is-admin .dock{position:static;grid-template-columns:repeat(5,1fr)}}
 
 /* Login */
 .gate{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:var(--bg) var(--grid) 0 0/96px 96px}

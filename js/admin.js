@@ -1,11 +1,29 @@
 /* Panel /admin: login con token, edición inline y publicación vía GitHub Contents API. */
-const GITHUB_OWNER = 'Tomasanfo';
-const GITHUB_REPO = 'preskitpreset';
+/* Owner y repo salen de la URL de GitHub Pages: https://<owner>.github.io/<repo>/admin/ */
+const { owner: GITHUB_OWNER, repo: GITHUB_REPO } = (() => {
+  const host = window.location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.github\.io$/);
+  const repo = window.location.pathname.split('/').filter(Boolean)[0];
+  return host && repo && !/^(admin|index\.html)$/i.test(repo)
+    ? { owner: host[1], repo }
+    : { owner: 'fsanchezbooking', repo: 'FSanchez' };   // único respaldo (local o dominio propio)
+})();
 const GITHUB_BRANCH = 'main';
 
 (() => {
   const S = Site, API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`;
   const $ = (s) => document.querySelector(s), app = $('#app');
+
+  /* Borra restos de versiones anteriores (owner/repo/branch guardados en el navegador) */
+  function purgeStorage() {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const st = window[name];
+        Object.keys(st).forEach((k) => { if (k !== 'fs_token' && /owner|repo|branch|github|^gh[_-]|^fs_/i.test(k)) st.removeItem(k); });
+      } catch (e) { console.warn('No se pudo limpiar ' + name, e); }
+    }
+  }
+  purgeStorage();
+
   let token = localStorage.getItem('fs_token') || '', sha = null, dirty = false;
   const uploaded = new Set();
   S.edit = true;
@@ -43,32 +61,47 @@ const GITHUB_BRANCH = 'main';
     }
   }
 
+  /* ---------- Acceso ---------- */
+  const deny = (msg) => Object.assign(new Error(msg), { auth: true });
+
+  /* Valida usuario, repo y permiso de escritura */
+  async function checkToken() {
+    const r = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+    if (r.status === 401) throw deny('Token inválido o vencido.');
+    if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+    const me = (await r.json()).login;
+    const who = `El token es de la cuenta "${me}". `, fine = token.startsWith('github_pat_');
+    let repo;
+    try { repo = await gh(''); } catch (e) {
+      if (e.status !== 404) throw e;
+      throw deny(who + `No tiene acceso a ${GITHUB_OWNER}/${GITHUB_REPO}.`);
+    }
+    const isOwner = me.toLowerCase() === repo.owner.login.toLowerCase();
+    if (fine && !isOwner && repo.owner.type === 'User')
+      throw deny(who + `Un token fine-grained tiene que ser de la cuenta "${repo.owner.login}".`);
+    if (!repo.permissions?.push) throw deny(who + 'Esa cuenta no tiene permiso de escritura en el repo.');
+    // Prueba real de escritura: un blob suelto, sin commit ni cambios visibles en el repo
+    try {
+      await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: '', encoding: 'utf-8' }) });
+    } catch (e) {
+      if (e.status !== 403 && e.status !== 404) throw e;
+      const falta = fine ? `Falta el permiso Contents: Read and write sobre ${GITHUB_REPO}.` : 'Falta el permiso public_repo (o repo si es privado).';
+      throw deny(`${who}${falta} (GitHub: ${e.message})`);
+    }
+  }
+
   async function start() {
     try {
-      await gh('');                                       // valida el token contra el repo
+      await checkToken();
       localStorage.setItem('fs_token', token);
       $('#gate').hidden = true; $('#bar').hidden = false;
       await load();
     } catch (e) {
       console.error('Error de acceso:', e);
-      localStorage.removeItem('fs_token');
+      if (e.auth) localStorage.removeItem('fs_token');   // un corte de red no borra el token
       $('#gate').hidden = false; $('#bar').hidden = true;
-      $('#gate-err').textContent = e.status === 401 ? 'Token inválido o vencido.' : e.status === 404 ? 'El token no tiene acceso al repositorio o falta data/content.json.' : 'No se pudo conectar: ' + e.message;
+      $('#gate-err').textContent = e.auth ? e.message : 'No se pudo conectar: ' + e.message;
     }
-  }
-
-  /* Explica por qué GitHub rechazó la escritura */
-  async function why() {
-    try {
-      const r = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-      const me = (await r.json()).login || '?', repo = await gh(''), fine = token.startsWith('github_pat_');
-      const who = `El token es de la cuenta "${me}". `;
-      if (fine && repo.owner.type === 'User' && me.toLowerCase() !== GITHUB_OWNER.toLowerCase())
-        return who + `El repo es de "${GITHUB_OWNER}": un token fine-grained no puede escribir en el repo de otra persona. Usá un token classic con public_repo.`;
-      if (!repo.permissions?.push) return who + 'Esa cuenta no tiene permiso de escritura en el repo: el dueño tiene que invitarla como colaborador.';
-      if (fine) return who + `Al token le falta Contents: Read and write sobre ${GITHUB_REPO}.`;
-      return who + 'Al token classic le falta el permiso public_repo (o repo si es privado).';
-    } catch (e) { return 'No se pudo diagnosticar: ' + e.message; }
   }
 
   async function publish() {
@@ -85,7 +118,7 @@ const GITHUB_BRANCH = 'main';
       status('Publicado. El sitio público se actualiza en ~1 minuto.');
     } catch (e) {
       status('Error al publicar: ' + e.message, true);
-      if (e.status === 403 || e.status === 404) status(await why(), true);
+      if ([401, 403, 404].includes(e.status)) await checkToken().catch((x) => status(x.message, true));
       $('#pub').disabled = false;
     }
   }
@@ -212,7 +245,10 @@ const GITHUB_BRANCH = 'main';
     if (v) { S.data.meta.title = v.trim(); mark(true); }
   });
   $('#disc').onclick = () => { if (confirm('¿Descartar todos los cambios sin publicar?')) load().catch((e) => status(e.message, true)); };
-  $('#out').onclick = () => { localStorage.removeItem('fs_token'); location.reload(); };
+  $('#out').onclick = () => {
+    try { localStorage.removeItem('fs_token'); sessionStorage.removeItem('fs_token'); } catch (e) { console.warn(e); }
+    purgeStorage(); location.reload();
+  };
   addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
   if (token) start(); else $('#gate').hidden = false;
