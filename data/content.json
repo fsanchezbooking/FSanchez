@@ -12,7 +12,7 @@
     "photo": {
       "src": "assets/hero-1797145212801.jpg",
       "alt": "Retrato de Franco Sánchez",
-      "pos": 68
+      "pos": 34
     }
   },
   "bio": {
@@ -102,11 +102,11 @@
     "cardText": "Sets y producciones de Franco en su canal.",
     "items": [
       {
-        "nombre": "Natural Swing",
+        "nombre": "Black Beat",
         "link": ""
       },
       {
-        "nombre": "Black Beat",
+        "nombre": "Natural Swing",
         "link": ""
       },
       {
@@ -144,6 +144,11 @@
         "src": "assets/g-exterior.jpg",
         "alt": "Franco Sánchez mezclando al aire libre de noche",
         "pos": 42
+      },
+      {
+        "src": "assets/g-1797192710037.jpg",
+        "alt": "Franco Sánchez en cabina",
+        "pos": 74
       }
     ]
   },
