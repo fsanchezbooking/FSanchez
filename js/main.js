@@ -1,178 +1,220 @@
-/* ==========================================================================
-   FRANCO SÁNCHEZ - PRESS KIT
-   Este archivo hace tres cosas:
-     1. Carga los VIDEOS de YouTube
-     2. Carga las tarjetas de CANALES (productoras)
-     3. Hace funcionar el CARRUSEL de fotos
-   Lo único que normalmente vas a editar son las listas VIDEOS y CANALES.
-   ========================================================================== */
+(() => {
+  const S = window.Site;
+  if (!S || S.edit) return;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fmt = (ms) => { const s = Math.floor((ms || 0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const A = { w: null, i: -1, ready: false, dur: 0, f: null };
+  let io, io2, mo = null;
 
+  const toastEl = Object.assign(document.createElement('div'), { className: 'toast', role: 'status' });
+  document.body.append(toastEl);
+  let tt; const toast = (t) => { toastEl.textContent = t; toastEl.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('is-on'), 1800); };
+  const copyText = async (t) => {
+    if (navigator.clipboard) return navigator.clipboard.writeText(t);
+    const a = Object.assign(document.createElement('textarea'), { value: t }); document.body.append(a); a.select();
+    const ok = document.execCommand('copy'); a.remove(); if (!ok) throw 0;
+  };
 
-/* ==========================================================================
-   1. VIDEOS
-   --------------------------------------------------------------------------
-   CÓMO AGREGAR UN VIDEO:
-     1. Copiá el link del video de YouTube. Por ejemplo:
-          https://www.youtube.com/shorts/ddVLRmnK3dw
-          https://www.youtube.com/watch?v=abc123XYZ_0
-          https://youtu.be/abc123XYZ_0
-     2. Copiá solo el CÓDIGO del final (los 11 caracteres):
-          ddVLRmnK3dw
-     3. Agregalo a la lista de abajo, entre comillas y con coma al final.
-   Para quitar un video, borrá su línea.
-   ========================================================================== */
-const VIDEOS = [
-  '_tayvW2OtJo',   // Short 1
-  'ulpDMl9_QSM',   // Short 2
-  
-  // 'CODIGO_DEL_VIDEO',   // <- ejemplo: sacá las // y poné el código
-];
-
-/**
- * Dibuja cada video de la lista dentro de #videos-grid.
- * Primero se muestra la miniatura con un botón play; el reproductor de
- * YouTube se carga recién al tocarla (la página queda más rápida).
- */
-function renderVideos() {
-  const grid = document.getElementById('videos-grid');
-
-  // YouTube (error 153) no reproduce videos embebidos si la página se abre
-  // con doble clic en index.html (dirección file://). En ese caso, al tocar
-  // la miniatura se abre YouTube en otra pestaña.
-  // Con Live Server o GitHub Pages el video se reproduce dentro de la página.
-  const abiertoComoArchivo = window.location.protocol === 'file:';
-
-  VIDEOS.forEach((id) => {
-    const item = document.createElement('div');
-    const urlYoutube = `https://www.youtube.com/watch?v=${id}`;
-
-    item.innerHTML = `
-      <div class="video__frame">
-        <button class="video__cover" type="button" aria-label="Reproducir video">
-          <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="Miniatura del video" loading="lazy">
-        </button>
-      </div>
-      <a class="video__link" href="${urlYoutube}" target="_blank" rel="noopener">Ver en YouTube</a>
-    `;
-
-    const frame = item.querySelector('.video__frame');
-
-    item.querySelector('.video__cover').addEventListener('click', () => {
-      if (abiertoComoArchivo) {
-        window.open(urlYoutube, '_blank', 'noopener');
-        return;
-      }
-
-      // Reemplaza la miniatura por el reproductor de YouTube
-      frame.innerHTML = `
-        <iframe
-          src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1"
-          title="Video de Franco Sánchez"
-          allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen>
-        </iframe>
-      `;
+  /* ---------- Audio ---------- */
+  const items = () => S.data.soundcloud.items;
+  const open = (u) => window.open(u || S.data.soundcloud.url, '_blank', 'noopener');
+  const setUI = () => {
+    const t = items().length ? items()[A.i] : A.now;
+    $$('.trk').forEach((r) => r.classList.toggle('is-on', +r.dataset.i === A.i));
+    $$('[data-now]').forEach((e) => (e.textContent = t ? t.title : 'Play'));
+    if (t) $$('[data-hero-t]').forEach((e) => (e.textContent = t.title));
+  };
+  const prog = (rel, cur) => {
+    if (rel > 0) A.dur = cur / rel;
+    document.documentElement.style.setProperty('--p', rel || 0);
+    $$('[data-time]').forEach((e) => (e.textContent = A.dur ? fmt(cur) + ' / ' + fmt(A.dur) : fmt(cur)));
+  };
+  const play = (i) => {
+    const it = items();
+    if (!A.w || !A.ready) { A.want = true; preload(); return toast(A.fail ? 'No se pudo cargar el audio' : 'Cargando audio…'); }
+    if (!it.length) return A.w.toggle();   // sin lista propia: suena el perfil
+    i = i === 'cur' ? (A.i < 0 ? 0 : A.i) : +i;
+    i = (i + it.length) % it.length;
+    if (i === A.i) return A.w.toggle();
+    if (A.i < 0 && i === 0 && A.pre) { A.i = 0; setUI(); return A.w.play(); }
+    A.i = i; A.pre = false; setUI(); prog(0, 0);
+    A.w.load(it[i].url, { auto_play: true, hide_related: true, show_comments: false, visual: false });
+  };
+  const step = (n) => (items().length ? play((A.i < 0 ? 0 : A.i) + n) : A.w && A.ready && (n > 0 ? A.w.next() : A.w.prev()));
+  const pause = () => A.w && A.ready && A.w.pause();
+  const bind = (f) => {
+    const W = (A.w = window.SC.Widget(f)), E = window.SC.Widget.Events;
+    W.bind(E.READY, () => { if (!A.ready) { A.ready = true; A.pre = true; if (A.want) { A.want = false; play('cur'); } } });
+    W.bind(E.PLAY, () => {
+      document.body.classList.add('is-play');
+      if (!items().length) W.getCurrentSound((t) => { if (t) { A.now = t; setUI(); } });
     });
+    W.bind(E.PAUSE, () => document.body.classList.remove('is-play'));
+    W.bind(E.FINISH, () => { if (items().length) step(1); });   // en el perfil, el widget pasa solo al siguiente
+    W.bind(E.PLAY_PROGRESS, (e) => prog(e.relativePosition, e.currentPosition));
+    W.bind(E.ERROR, () => { A.ready = false; });
+  };
+  const preload = () => {
+    const url = items()[0]?.url || S.data.soundcloud.url;
+    if (!url || A.f) return;
+    const f = (A.f = document.createElement('iframe'));
+    f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=false&hide_related=true&show_comments=false&visual=false';
+    f.title = 'SoundCloud'; f.allow = 'autoplay'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+    document.body.append(f);
+    const s = document.createElement('script');
+    s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = () => bind(f);
+    s.onerror = () => { A.fail = true; toast('No se pudo cargar el audio'); };
+    document.head.append(s);
+  };
 
-    grid.appendChild(item);
-  });
-}
+  /* ---------- Nav ---------- */
+  const ind = () => {
+    const a = $('.nav__l a.is-on'), i = $('.nav__i'); if (!i) return;
+    i.style.opacity = a ? 1 : 0;
+    if (a) { i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)`; }
+  };
+  const mark = (id) => {
+    $$('.nav__l a,.sheet__in a,.dock a').forEach((a) => a.classList.toggle('is-on', a.hash === '#' + id));
+    const c = $('.nav__cta'); if (c) c.hidden = id === 'contacto';
+    ind();
+  };
+  const sheet = (v) => { $('#sheet').hidden = !v; $('.dock__i').setAttribute('aria-expanded', v); };
 
-
-/* ==========================================================================
-   2. CANALES (productoras que subieron sets o temas de Franco)
-   --------------------------------------------------------------------------
-   CÓMO AGREGAR O COMPLETAR UNO:
-     - nombre: el nombre del canal o productora
-     - link:   la dirección del canal o del set. Si todavía no la tenés,
-               dejala vacía ('') y la tarjeta dice "Link próximamente".
-   ========================================================================== */
-const CANALES = [
-  { nombre: 'Natural Swing', link: '' },
-  { nombre: 'Black Beat',    link: '' },
-  { nombre: 'B2B Sessions',  link: '' },
-  { nombre: 'One More',      link: '' },
-];
-
-/** Dibuja cada tarjeta de la lista dentro de #canales-grid */
-function renderCanales() {
-  const grid = document.getElementById('canales-grid');
-
-  grid.innerHTML = CANALES.map((canal) => {
-    // Contenido que comparten las dos versiones de tarjeta
-    const contenido = `
-      <strong>${canal.nombre}</strong>
-      <span>Sets y producciones de Franco en su canal.</span>
-    `;
-
-    // Con link: tarjeta clickeable. Sin link: tarjeta informativa.
-    if (canal.link) {
-      return `<a class="card" href="${canal.link}" target="_blank" rel="noopener">${contenido}<em>Escuchar</em></a>`;
+  /* ---------- Modal ---------- */
+  const M = document.createElement('div');
+  M.className = 'md'; M.hidden = true; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
+  M.innerHTML = '<button type="button" class="md__x" data-m="x" aria-label="Cerrar">✕</button><button type="button" class="md__p" data-m="p" aria-label="Anterior">‹</button><div class="md__c"></div><button type="button" class="md__n" data-m="n" aria-label="Siguiente">›</button>';
+  document.body.append(M);
+  const mList = () => (mo.k === 'v' ? S.data.videos.items : S.data.fotos.items);
+  const showM = () => {
+    const l = mList(), o = l[mo.i], c = $('.md__c', M);
+    if (mo.k === 'v') {
+      const yt = o.type === 'youtube';
+      M.dataset.r = yt && !o.short ? 'w' : 't';
+      c.innerHTML = `<iframe src="${yt ? `https://www.youtube.com/embed/${o.id}?autoplay=1&rel=0&playsinline=1` : `https://www.instagram.com/reel/${o.id}/embed`}" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    } else { M.dataset.r = 'w'; c.innerHTML = `<img src="${S.esc(S.src(o.src))}" alt="${S.esc(o.alt)}">`; }
+    $$('.md__p,.md__n', M).forEach((b) => (b.hidden = l.length < 2));
+  };
+  const openM = (k, i, from) => {
+    mo = { k, i, from };
+    if (k === 'v') {
+      const o = S.data.videos.items[i];
+      if (location.protocol === 'file:' && o.type === 'youtube') return window.open(`https://www.youtube.com/watch?v=${o.id}`, '_blank', 'noopener');
+      pause();
     }
-    return `<div class="card">${contenido}<em>Link próximamente</em></div>`;
-  }).join('');
-}
+    showM(); M.hidden = false; document.body.style.overflow = 'hidden'; $('.md__x', M).focus();
+  };
+  const stepM = (n) => { const l = mList(); mo.i = (mo.i + n + l.length) % l.length; showM(); };
+  const closeM = () => { M.hidden = true; $('.md__c', M).innerHTML = ''; document.body.style.overflow = ''; mo.from && mo.from.focus(); mo = null; };
 
+  /* ---------- Press ---------- */
+  const doCopy = async (b) => {
+    const k = b.dataset.copy, d = S.data, o = b.textContent;
+    try {
+      await copyText(k === 'short' ? d.fotos.bioCorta : k === 'full' ? d.bio.paragraphs.join('\n\n') : d.contacto.email);
+      b.textContent = 'COPIADO ✓'; b.classList.add('is-done'); toast('Copiado');
+      setTimeout(() => { b.textContent = o; b.classList.remove('is-done'); }, 1600);
+    } catch { toast('No se pudo copiar'); }
+  };
+  const T4 = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc = (u) => { let c = -1; for (let i = 0; i < u.length; i++) c = T4[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+  const zip = (files) => {
+    const enc = new TextEncoder(), u16 = (v) => [v & 255, (v >> 8) & 255], u32 = (v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255];
+    const parts = [], cen = []; let off = 0, cs = 0;
+    for (const f of files) {
+      const n = enc.encode(f.n), c = crc(f.d), z = f.d.length;
+      const lh = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(z), ...u32(z), ...u16(n.length), ...u16(0)]);
+      const ch = new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(z), ...u32(z), ...u16(n.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]);
+      parts.push(lh, n, f.d); cen.push(ch, n); off += lh.length + n.length + z; cs += ch.length + n.length;
+    }
+    const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0]);
+    return new Blob([...parts, ...cen, end], { type: 'application/zip' });
+  };
+  const doZip = async (b) => {
+    const o = b.textContent, d = S.data, enc = new TextEncoder();
+    b.disabled = true; b.textContent = 'ARMANDO…';
+    try {
+      const files = [];
+      for (const [i, p] of d.fotos.items.entries()) {
+        const r = await fetch(S.src(p.src)); if (!r.ok) throw 0;
+        files.push({ n: `fotos/franco-sanchez-${i + 1}.jpg`, d: new Uint8Array(await r.arrayBuffer()) });
+      }
+      files.push({ n: 'bio-corta.txt', d: enc.encode(d.fotos.bioCorta) }, { n: 'bio-completa.txt', d: enc.encode(d.bio.paragraphs.join('\n\n')) }, { n: 'contacto.txt', d: enc.encode(d.contacto.email) });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(zip(files)), download: 'franco-sanchez-presskit.zip' });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch { toast('No se pudo armar el .zip'); }
+    b.disabled = false; b.textContent = o;
+  };
 
-/* ==========================================================================
-   3. CARRUSEL DE FOTOS
-   --------------------------------------------------------------------------
-   No hace falta tocar nada acá: al agregar un <figure> nuevo en index.html,
-   el carrusel crea solo el puntito y lo incluye.
-   ========================================================================== */
-function initCarousel() {
-  const track   = document.getElementById('carousel-track');
-  const dotsBox = document.getElementById('carousel-dots');
-  const slides  = track.querySelectorAll('.carousel__slide');
+  /* ---------- Booking ---------- */
+  const TX = { Club: ['club', 'clubText'], Festival: ['festival', 'festivalText'], Privado: ['private', 'privateText'] };
+  const bk = { t: 'Club' };
+  const bkMsg = () => {
+    const d = $('#bk-d').value, p = $('#bk-p').value.trim();
+    const v = { tipo: S.data.ui[TX[bk.t][1]], fecha: d ? ' el ' + d.split('-').reverse().join('/') : '', lugar: p ? ' en ' + p : '' };
+    $('#bk-m').value = S.data.ui.template.replace(/\{(tipo|fecha|lugar)\}/g, (_, k) => v[k]);
+    bkLinks();
+  };
+  const bkLinks = () => {
+    const m = encodeURIComponent($('#bk-m').value), wa = $('[data-wa]');
+    if (wa) wa.href = `https://wa.me/${S.wa()}?text=${m}`;
+    $('[data-mail]').href = `mailto:${S.data.contacto.email}?subject=${encodeURIComponent('Booking ' + S.data.ui[TX[bk.t][0]])}&body=${m}`;
+  };
 
-  // Si el usuario pidió menos animaciones, el desplazamiento es instantáneo
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const behavior = reduceMotion ? 'auto' : 'smooth';
-
-  /** Índice de la foto que se está viendo */
-  const current = () => Math.round(track.scrollLeft / track.clientWidth);
-
-  /** Va a la foto número i (si se pasa del final, vuelve al principio) */
-  function goTo(i) {
-    const total = slides.length;
-    const index = (i + total) % total;
-    track.scrollTo({ left: index * track.clientWidth, behavior });
-  }
-
-  // Crear un puntito por cada foto
-  slides.forEach((_, i) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'carousel__dot';
-    dot.setAttribute('aria-label', `Ir a la foto ${i + 1}`);
-    dot.addEventListener('click', () => goTo(i));
-    dotsBox.appendChild(dot);
+  /* ---------- Eventos ---------- */
+  document.addEventListener('click', (e) => {
+    const t = e.target, q = (s) => t.closest(s); let el;
+    if ((el = q('[data-play]'))) play(el.dataset.play);
+    else if ((el = q('[data-step]'))) step(+el.dataset.step);
+    else if ((el = q('[data-seek]'))) { const r = el.getBoundingClientRect(); if (A.w && A.dur) A.w.seekTo((A.dur * (e.clientX - r.left)) / r.width); }
+    else if ((el = q('[data-sheet]'))) sheet(el.classList.contains('sheet__x') ? false : $('#sheet').hidden);
+    else if (q('.sheet__in a')) sheet(false);
+    else if ((el = q('[data-bt]'))) { bk.t = el.dataset.bt; $$('[data-bt]').forEach((b) => b.setAttribute('aria-pressed', b === el)); bkMsg(); }
+    else if ((el = q('[data-copy]'))) doCopy(el);
+    else if ((el = q('[data-vid]'))) openM('v', +el.dataset.vid, el);
+    else if ((el = q('.m img'))) openM('p', $$('.m img').indexOf(el), el);
+    else if ((el = q('[data-zip]'))) doZip(el);
+    else if ((el = q('[data-m]'))) el.dataset.m === 'x' ? closeM() : stepM(el.dataset.m === 'n' ? 1 : -1);
+    else if (t === M) closeM();
   });
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'bk-d' || e.target.id === 'bk-p') bkMsg(); else if (e.target.id === 'bk-m') bkLinks();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!mo) return e.key === 'Escape' && $('#sheet') && sheet(false);
+    if (e.key === 'Escape') closeM();
+    else if (e.key === 'ArrowLeft') stepM(-1);
+    else if (e.key === 'ArrowRight') stepM(1);
+    else if (e.key === 'Tab') {
+      const f = $$('button:not([hidden])', M), a = document.activeElement;
+      if (!f.includes(a)) { e.preventDefault(); f[0].focus(); }
+      else if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+      else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  addEventListener('resize', ind);
 
-  /** Marca el puntito de la foto actual */
-  function updateDots() {
-    const active = current();
-    Array.from(dotsBox.children).forEach((dot, i) => {
-      dot.classList.toggle('is-active', i === active);
-    });
-  }
+  S.onui = () => {
+    if (io) io.disconnect(); if (io2) io2.disconnect();
+    io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && mark(e.target.id)), { rootMargin: '-45% 0px -50% 0px' });
+    $$('.section').forEach((s) => io.observe(s));
+    io.observe($('.hero'));
+    io2 = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-c', e.isIntersecting)), { rootMargin: '0px -40% 0px -40%' });
+    $$('.m').forEach((m) => io2.observe(m));
+    if ($('#bk-m')) bkMsg();
+    setUI();
+  };
 
-  // Botones anterior / siguiente
-  document.getElementById('carousel-prev').addEventListener('click', () => goTo(current() - 1));
-  document.getElementById('carousel-next').addEventListener('click', () => goTo(current() + 1));
-
-  // Actualizar puntitos al deslizar y al iniciar
-  track.addEventListener('scroll', updateDots, { passive: true });
-  updateDots();
-}
-
-
-/* ==========================================================================
-   INICIO: ejecuta todo cuando la página terminó de cargar
-   ========================================================================== */
-document.addEventListener('DOMContentLoaded', () => {
-  renderVideos();
-  renderCanales();
-  initCarousel();
-});
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      await S.load();
+      document.title = S.data.meta.title;
+      S.mount();
+      document.readyState === 'complete' ? preload() : addEventListener('load', preload);
+    } catch (e) {
+      console.error('Error al iniciar el sitio:', e);
+      document.getElementById('app').innerHTML = '<p style="padding:40px">No se pudo mostrar el contenido. Probá recargar en unos minutos.</p>';
+    }
+  });
+})();
