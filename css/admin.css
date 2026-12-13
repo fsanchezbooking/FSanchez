@@ -62,7 +62,7 @@ body.is-admin .sh::before,body.is-admin .qp::before,body.is-admin .facts::before
 .bar button:not(:disabled):hover,.bar a:hover{border-color:var(--fg)}
 @media(min-width:720px){body.is-admin{padding-bottom:90px}.bar__st{flex:1 1 auto}}
 
-/* Modo mover */
-body.is-moving .hero [data-mv]{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;outline:2px dashed var(--ac);outline-offset:2px}
-body.is-moving .hero [data-mv] *{pointer-events:none!important}
-body.is-moving .bar a,body.is-moving #out,body.is-moving .bar [title^="Texto"]{display:none}
+/* Explicaciones del panel */
+.adm-tip{box-sizing:border-box;width:100%;margin:12px 0;padding:10px 12px;border-left:3px solid var(--ac);background:var(--s1);color:var(--fg);font:400 14px/1.5 var(--b);letter-spacing:0;text-transform:none;text-align:left;white-space:pre-line;pointer-events:auto}
+@media(min-width:761px){.hero__bar>.adm-tip{flex-basis:100%}}
+body.no-tips .adm-tip{display:none}

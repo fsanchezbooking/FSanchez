@@ -215,48 +215,48 @@ const GITHUB_BRANCH = 'main';
       el.append(t);
     });
   }
-  S.after = () => {
-    decorate();
-    if (moving) app.querySelectorAll('.hero [data-path]').forEach((e) => (e.contentEditable = false));
-  };
-
-  /* ---------- Mover bloques de la portada (compu y celular por separado) ---------- */
-  let moving = false;
-  const device = () => (matchMedia('(max-width:760px)').matches ? 'cel' : 'pc');
-  const moveBtn = btn($('#bar'), 'Mover bloques', 'Acomodar la portada arrastrando', () => setMoving(!moving));
-  const resetBtn = btn($('#bar'), 'Posiciones originales', 'Volver al diseño original en este dispositivo', () => {
-    if (S.data.hero.layout) delete S.data.hero.layout[device()];
-    changed();
-  });
-  resetBtn.hidden = true;
-  function setMoving(v) {
-    if (!S.data) return;
-    moving = v; resetBtn.hidden = !v;
-    moveBtn.textContent = v ? 'Listo' : 'Mover bloques';
-    document.body.classList.toggle('is-moving', v);
-    S.mount();
-    if (v) { scrollTo(0, 0); status(`Arrastrá los bloques de la portada (versión ${device() === 'cel' ? 'celular' : 'compu'})`); }
-    else status(dirty ? 'Cambios sin publicar' : 'Todo publicado');
-  }
-  app.addEventListener('pointerdown', (e) => {
-    const el = moving && e.target.closest('.hero [data-mv]');
+  /* ---------- Ayuda: qué hace cada botón (solo en el panel) ---------- */
+  const TIPS = [
+    ['.hero', 'before', `CÓMO EDITAR: tocá cualquier texto para cambiarlo. El público no ve nada hasta que tocás «Publicar cambios».
+• Publicar cambios: guarda todo en tu sitio.
+• Descartar: borra lo que todavía no publicaste.
+• Ver sitio público: abre la página como la ve la gente.
+• Título de pestaña: el nombre que aparece en la pestaña del navegador.
+• Cerrar sesión: sale del panel y olvida tu token.
+• Ocultar ayuda: esconde estas explicaciones.
+• ↑ ↓ ordenan, × elimina, «+ Agregar» suma uno nuevo.`],
+    ['.hero__bar', 'append', `PORTADA
+• Escuchar (reproductor): suena tu audio de SoundCloud.
+• Booking: lleva al formulario de contacto del final.
+• WhatsApp: abre un chat con vos (solo aparece si cargaste tu número, abajo en Booking).
+• MENU / INFO: en el celular abre el índice de secciones.
+• Cambiar foto: sube otra desde tu dispositivo. Descripción: texto oculto para buscadores. Encuadre: acomoda la foto dentro del marco.`],
+    ['#soundcloud .tracks', 'before', '«+ Agregar»: suma un tema a tu lista. En cada tema, «Link» es para pegar su dirección de SoundCloud.'],
+    ['#soundcloud .prof', 'after', '«Abrir perfil»: esta tarjeta lleva a tu SoundCloud. Con «Link» cambiás la dirección.'],
+    ['.chan .rows', 'before', 'CANALES: con «Link» pegás el canal de cada productora. Con link dice ESCUCHAR y se puede tocar; sin link dice PRONTO.'],
+    ['#bio .bio', 'before', 'BIO: párrafos sobre vos y ficha con tus datos.'],
+    ['#bio .credits', 'before', 'Listas de productoras, cabinas (artistas con los que tocaste) y plazas.'],
+    ['#videos .videos', 'before', '«+ Agregar video/reel»: pegá un link de YouTube o Instagram. La gente lo toca y lo ve en grande. «YT ↗ / IG ↗» lo abre en la app.'],
+    ['.press__bio .act', 'after', '«Copiar bio corta / completa»: copia ese texto para que un productor o la prensa lo pegue donde quiera.'],
+    ['#mosaic', 'before', 'FOTOS DE PRENSA: la gente toca una foto para verla en grande. «Descargar HD» baja solo esa foto. «+ Subir foto» agrega otra.'],
+    ['.b--zip', 'after', '«Bajar todo (.zip)»: descarga de una sola vez todas las fotos de arriba, la bio corta, la bio completa y tu email.'],
+    ['#contacto .book', 'before', `FORMULARIO: la persona elige Club, Festival o Privado, fecha y lugar, y el mensaje se arma solo.
+• WhatsApp: te manda ese mensaje. Cargá tu número con «Número»; si queda vacío, el botón no se muestra.
+• Escribir por mail: abre su correo con el mensaje ya escrito.
+• Copiar email: copia tu dirección.`],
+    ['#contacto .soc', 'after', 'Estos botones abren tu Instagram y tu SoundCloud. Con «Link» cambiás cada dirección.']
+  ];
+  const addTips = () => TIPS.forEach(([sel, where, text]) => {
+    const el = app.querySelector(sel);
     if (!el) return;
-    e.preventDefault();
-    const dev = device(), k = el.dataset.mv, u = innerWidth / 100, id = e.pointerId;
-    const [x0, y0] = S.data.hero.layout?.[dev]?.[k] || [0, 0];
-    const r = el.getBoundingClientRect(), h = el.closest('.hero').getBoundingClientRect();
-    const sx = e.clientX, sy = e.clientY;
-    const clamp = (v, a, b) => Math.min(Math.max(0, b), Math.max(Math.min(0, a), v));   // no sale de la portada
-    const move = (ev) => {
-      if (ev.pointerId !== id) return;
-      const dx = clamp(ev.clientX - sx, h.left - r.left, h.right - r.right), dy = clamp(ev.clientY - sy, h.top - r.top, h.bottom - r.bottom);
-      const layout = (S.data.hero.layout ??= {});
-      (layout[dev] ??= {})[k] = [+(x0 + dx / u).toFixed(2), +(y0 + dy / u).toFixed(2)];
-      S.place(); mark(true);
-    };
-    const end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };
-    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    const p = document.createElement('p');
+    p.className = 'adm-tip'; p.textContent = text;
+    el[where](p);
   });
+  const helpBtn = btn($('#bar'), 'Ocultar ayuda', 'Mostrar u ocultar las explicaciones', () => {
+    helpBtn.textContent = document.body.classList.toggle('no-tips') ? 'Ver ayuda' : 'Ocultar ayuda';
+  });
+  S.after = () => { decorate(); addTips(); };
 
   /* Texto plano, sin Enter ni HTML pegado */
   app.addEventListener('input', (e) => {
@@ -275,7 +275,6 @@ const GITHUB_BRANCH = 'main';
   // En edición los links no navegan (salvo el menú interno)
   app.addEventListener('click', (e) => {
     const a = e.target.closest('a');
-    if (moving && e.target.closest('.hero [data-mv]')) return e.preventDefault();
     if (a && (e.target.closest('[data-path]') || !(a.getAttribute('href') || '').startsWith('#'))) e.preventDefault();
   }, true);
 
