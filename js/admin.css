@@ -1,0 +1,63 @@
+/* Consola de edición. El diseño base viene de styles.css */
+[hidden]{display:none!important}
+body.is-admin{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.is-admin .nav{position:sticky}
+body.is-admin .hero__in{pointer-events:auto}
+@media(min-width:761px){body.is-admin .hero__in{pointer-events:none}body.is-admin .hero__in>*{pointer-events:auto}}
+
+/* Editables */
+#app [contenteditable="true"]{position:relative;cursor:text;outline:1px dashed transparent;outline-offset:3px}
+#app [contenteditable="true"]:hover,#app [contenteditable="true"]:focus{outline-color:var(--ac)}
+#app [contenteditable="true"]:hover::after,#app [contenteditable="true"]:focus::after{content:"[EDIT]";position:absolute;top:0;right:0;z-index:5;padding:2px 4px;background:var(--ac);color:var(--bg);font:700 9px/1 var(--m);letter-spacing:.08em;pointer-events:none}
+#app [data-path]:empty::before{content:"vacío";color:var(--mut)}
+[data-item],[data-href]{position:relative}
+.m[data-photo],.ficha__photo[data-photo]{position:relative}
+
+/* Controles */
+.adm-ctl{position:absolute;top:4px;right:4px;z-index:8;display:flex}
+.adm-ctl button,.adm-add,.adm-photo button{min-width:32px;min-height:32px;padding:4px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 11px var(--m);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.adm-ctl button:hover,.adm-add:hover,.adm-photo button:hover{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.adm-ctl button[title="Eliminar"]:hover{background:var(--err);border-color:var(--err)}
+.adm-add{display:block;margin-top:16px;min-height:44px;border:1px dashed var(--ac)}
+.adm-photo{position:absolute;left:8px;right:8px;bottom:8px;z-index:8;display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:1px solid var(--line);background:var(--bg);font:500 10px var(--m);text-transform:uppercase}
+.m>.adm-photo{position:static;margin-top:6px}
+.adm-photo label{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.adm-photo input{width:110px;accent-color:var(--ac)}
+
+/* Textos editables en su lugar */
+body.is-admin .sh::before,body.is-admin .qp::before,body.is-admin .facts::before,body.is-admin .vid::before,body.is-admin .m::before{content:none}
+.adm-lbl{display:block;width:max-content;min-width:40px;margin-bottom:6px;font:500 10px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+#app .qp>.adm-lbl{position:absolute;top:3px;left:56px;margin:0}
+.adm-seg{flex:1;min-width:0;display:grid;gap:6px;align-content:start;padding:12px 8px;border:1px solid var(--line);font:500 11px var(--m);text-transform:uppercase;text-align:center}
+.adm-seg small{color:var(--mut);font-size:9px}
+.adm-seg small+span{text-transform:none}
+.adm-msg{min-height:170px;padding:12px;border:1px solid var(--line);font:400 16px/1.5 var(--b)}
+.adm-help{display:block;margin-top:6px;color:var(--mut)}
+.adm-wa{display:inline-flex;gap:4px}
+.adm-wa>.adm-ctl{position:static}
+@media(max-width:760px){body.is-admin .dock{position:static;grid-template-columns:repeat(5,1fr)}}
+
+/* Login */
+.gate{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:var(--bg) var(--grid) 0 0/96px 96px}
+.gate__box{width:min(420px,100%);display:grid;gap:14px;padding:28px 22px;border:1px solid rgba(255,255,255,.2);background:var(--corn) left top/22px 2px no-repeat,var(--corn) left top/2px 22px no-repeat,var(--corn) right bottom/22px 2px no-repeat,var(--corn) right bottom/2px 22px no-repeat,var(--s1)}
+.gate__box::before{content:"[AUTH // GITHUB_PAT]";font:500 10px var(--m);letter-spacing:.12em;color:var(--ac)}
+.gate__box h1{margin:0;font:900 52px/.9 var(--d);text-transform:uppercase}
+.gate__box p{margin:0;color:var(--mut);font-size:15px}
+.gate__box input{width:100%;padding:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:400 16px var(--m)}
+.gate__box input:focus{outline:0;border-color:var(--ac)}
+.gate__box .gate__err{min-height:1.4em;color:var(--err)}
+.btn{min-height:52px;border:1px solid var(--ac);background:var(--ac);color:var(--bg);font:700 13px var(--m);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:var(--fg);border-color:var(--fg)}
+
+/* Barra de publicación */
+.bar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px;border:1px solid var(--line);background:var(--s1)}
+.bar.dirty{border-color:var(--ac)}
+.bar__st{flex:1 1 100%;display:flex;align-items:center;gap:8px;font:500 11px var(--m);color:var(--mut)}
+.bar__st::before{content:"";width:8px;height:8px;background:var(--dim)}
+.bar.dirty .bar__st{color:var(--fg)}.bar.dirty .bar__st::before{background:var(--ac)}
+.bar__st.err{color:var(--err)}
+.bar button,.bar a{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);background:none;color:var(--fg);font:500 11px var(--m);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.bar button.is-main{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:700}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button:not(:disabled):hover,.bar a:hover{border-color:var(--fg)}
+@media(min-width:720px){body.is-admin{padding-bottom:90px}.bar__st{flex:1 1 auto}}

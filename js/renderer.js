@@ -80,11 +80,11 @@
       const S = this, ed = this.edit, d = (this.data = mrg(DEFAULT_CONTENT, this.data)), N = (v) => esc(JSON.stringify(v));
       const T = (p, tag = 'span', c = '') => `<${tag}${c ? ` class="${c}"` : ''} data-path="${p}">${esc(get(d, p))}</${tag}>`;
       const ph = (p, c, eager, x = '') => { const o = get(d, p); return `<div class="${c}" data-photo="${p}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%"${eager ? '' : ' loading="lazy"'}>${x}</div>`; };
-      const head = (k) => `<header class="sh">${T(k + '.title', 'h2')}${ed ? T(k + '.kicker', 'p', 'kicker') : ''}</header>` + (d[k].sub !== undefined ? T(k + '.sub', 'p', 'section__sub') : '');
+      const head = (k) => `<header class="sh">${T(k + '.title', 'h2')}</header>` + (d[k].sub !== undefined ? T(k + '.sub', 'p', 'section__sub') : '');
       const sec = (k, body, c = '') => `<section id="${k}" class="section ${c}"><div class="wrap">${head(k)}${body}</div></section>`;
       const list = (p, cls, tag, make, add) => `<${tag} class="${cls}" data-list="${p}"${add ? ` data-new="${N(add)}"` : ''}>${get(d, p).map(make).join('')}</${tag}>`;
       const tr = d.soundcloud.items, c = d.contacto, wa = S.wa(), f0 = tr[0];
-      const links = IDS.map((k) => `<a href="#${k}">${esc(d[k].kicker)}</a>`).join('');
+      const links = IDS.map((k) => `<a href="#${k}">${T(k + '.kicker')}</a>`).join('');
       const waA = (cls) => (wa ? `<a class="${cls}" data-wa href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(d.ui.whatsappBtn)}</a>` : '');
 
       const hero = `<header class="hero" id="top">${ph('hero.photo', 'hero__photo', 1, '<span class="hud">[IMG_01 // ARCHIVE]</span>')}
@@ -92,18 +92,18 @@
         <div class="hero__mid">${T('hero.tag', 'p', 'hero__tag')}${T('hero.lead', 'p', 'hero__lead')}</div>
         <h1 class="hero__name">${T('hero.name1')} ${T('hero.name2')}</h1>
         <div class="hero__bar"><div class="qp"><button class="qp__p" type="button" data-play="${f0 ? 0 : 'cur'}" aria-label="Reproducir"></button><div class="qp__m">${T('hero.btn1', 'span', 'qp__l')}<i class="qp__w" style="--wf:${WF}"></i><span class="qp__r"><span class="qp__t" data-hero-t>${esc(f0 ? f0.title : d.soundcloud.cardTitle)}</span><span class="qp__time" data-time>0:00</span></span></div></div>
-        <a class="lnk lnk--cta" href="#contacto">${T('hero.btn2')}</a>${ed ? '' : waA('lnk')}</div></div></header>`;
+        <a class="lnk lnk--cta" href="#contacto">${T('hero.btn2')}</a>${ed ? T('ui.whatsappBtn', 'span', 'lnk') : waA('lnk')}</div></div></header>`;
 
       const nav = `<nav class="nav" aria-label="Secciones"><a class="nav__mark" href="#top">${esc(d.hero.name1)} ${esc(d.hero.name2)}</a>
-        ${ed ? '' : '<button class="nav__m dock__i" type="button" data-sheet aria-expanded="false">${esc(d.ui.menu)}</button>'}<div class="nav__l">${links}<i class="nav__i"></i></div>
-        <div class="nav__r">${ed ? '' : '<button class="nav__st" type="button" data-play="cur"><span class="eq"></span><span data-now>Play</span></button>'}<a class="nav__cta" href="#contacto">${esc(d.contacto.kicker)}</a></div></nav>`;
+        ${ed ? T('ui.menu', 'span', 'nav__m') : `<button class="nav__m dock__i" type="button" data-sheet aria-expanded="false">${esc(d.ui.menu)}</button>`}<div class="nav__l">${links}<i class="nav__i"></i></div>
+        <div class="nav__r">${ed ? '' : '<button class="nav__st" type="button" data-play="cur"><span class="eq"></span><span data-now>Play</span></button>'}<a class="nav__cta" href="#contacto">${T('contacto.kicker')}</a></div></nav>`;
 
       const trk = (t, i) => `<li class="trk" data-item data-href="soundcloud.items.${i}.url" data-i="${i}"><span class="trk__n">${String.fromCharCode(65 + (i >> 2))}${(i % 4) + 1}</span>
         <span class="trk__t" data-path="soundcloud.items.${i}.title">${esc(t.title)}</span><span class="trk__m" data-path="soundcloud.items.${i}.meta">${esc(t.meta)}</span>
         <button class="trk__p" type="button" data-play="${i}" aria-label="Reproducir ${esc(t.title)}"></button><a class="trk__sc" href="${esc(safe(t.url))}" target="_blank" rel="noopener">SC ↗</a><i class="trk__bar"><b></b></i></li>`;
       const canal = (x, i) => {
         const o = !!x.link, t = o ? 'a' : 'div';
-        return `<li data-item data-href="canales.items.${i}.link"><${t} class="ch${o ? '' : ' is-off'}"${o ? ` href="${esc(safe(x.link))}" target="_blank" rel="noopener"` : ''}><span data-path="canales.items.${i}.nombre">${esc(x.nombre)}</span><em>${esc(o ? d.ui.listen : d.ui.soon)}</em></${t}></li>`;
+        return `<li data-item data-href="canales.items.${i}.link"><${t} class="ch${o ? '' : ' is-off'}"${o ? ` href="${esc(safe(x.link))}" target="_blank" rel="noopener"` : ''}><span data-path="canales.items.${i}.nombre">${esc(x.nombre)}</span><em>${T(o ? 'ui.listen' : 'ui.soon')}</em></${t}></li>`;
       };
       const audio = sec('soundcloud', `
         ${tr.length && !ed ? `<div class="deck"><button type="button" data-step="-1" aria-label="Anterior">‹</button><button type="button" data-step="1" aria-label="Siguiente">›</button><div class="seek" data-seek role="slider" aria-label="Progreso" tabindex="0"><b></b></div><span data-time>0:00</span></div>` : ''}
@@ -134,27 +134,23 @@
       const press = sec('fotos', `<div class="press">
         <div class="press__bio">${T('fotos.bioCorta', 'p', 'press__short')}<div class="act">${bt('ui.copyShort', 'b', 'data-copy="short"')}${bt('ui.copyFull', 'b', 'data-copy="full"')}</div></div>
         <dl class="spec">${spec}</dl></div>
-        <div class="mosaic" id="mosaic" data-list="fotos.items" data-add="photo">${d.fotos.items.map((o, i) => `<figure class="m p${i % 3}" data-item data-photo="fotos.items.${i}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%" loading="lazy"><a class="dl" href="${esc(S.src(o.src))}" download="franco-sanchez-${i + 1}.jpg">${esc(d.ui.dl)}</a></figure>`).join('')}</div>
+        <div class="mosaic" id="mosaic" data-list="fotos.items" data-add="photo">${d.fotos.items.map((o, i) => `<figure class="m p${i % 3}" data-item data-photo="fotos.items.${i}"><img src="${esc(S.src(o.src))}" alt="${esc(o.alt)}" style="object-position:center ${o.pos}%" loading="lazy"><a class="dl" href="${esc(S.src(o.src))}" download="franco-sanchez-${i + 1}.jpg">${T('ui.dl')}</a></figure>`).join('')}</div>
         ${bt('ui.zip', 'b b--zip', 'data-zip')}`);
 
-      const soc = `<div class="soc">${ed ? `<a href="mailto:${esc(c.email)}">${T('contacto.btnMail')}</a>` : ''}<a href="${esc(safe(c.instagram))}" data-href="contacto.instagram" target="_blank" rel="noopener">${T('contacto.instagramLabel')}</a><a href="${esc(safe(d.soundcloud.url))}" data-href="soundcloud.url" target="_blank" rel="noopener">${T('contacto.btnSc')}</a></div>`;
+      const soc = `<div class="soc"><a href="${esc(safe(c.instagram))}" data-href="contacto.instagram" target="_blank" rel="noopener">${T('contacto.instagramLabel')}</a><a href="${esc(safe(d.soundcloud.url))}" data-href="soundcloud.url" target="_blank" rel="noopener">${T('contacto.btnSc')}</a></div>`;
+      const opt = (k) => `<div class="adm-seg">${T('ui.' + k)}<small>En el mensaje dice:</small>${T('ui.' + k + 'Text')}</div>`;
+      const fld = (p, type) => `<div class="fld">${T(p)}<input type="${type}" disabled></div>`;
       const form = ed
-        ? `<div class="adm-info"><h3 class="subhead">Otros textos del sitio</h3>${[
-            ['Email', 'contacto.email'], ['WhatsApp (número)', 'contacto.whatsapp'], ['Botón WhatsApp', 'ui.whatsappBtn'], ['Botón mail', 'contacto.btnMail'], ['Botón copiar email', 'ui.copyEmail'],
-            ['Opción 1', 'ui.club'], ['Opción 1 en el mensaje', 'ui.clubText'], ['Opción 2', 'ui.festival'], ['Opción 2 en el mensaje', 'ui.festivalText'], ['Opción 3', 'ui.private'], ['Opción 3 en el mensaje', 'ui.privateText'],
-            ['Campo fecha', 'ui.date'], ['Campo lugar', 'ui.place'], ['Campo mensaje', 'ui.message'], ['Mensaje (dejá {tipo} {fecha} {lugar})', 'ui.template'],
-            ['Botón menú (celular)', 'ui.menu'], ['Canal con link', 'ui.listen'], ['Canal sin link', 'ui.soon'], ['Botón descargar foto', 'ui.dl'],
-            ['Etiqueta de sección', 'ui.tag'], ['Título de la ficha', 'ui.sheet'], ['Etiqueta del reproductor', 'ui.stream'], ['Etiqueta de video', 'ui.clip'], ['Etiqueta de foto', 'ui.plate'],
-            ['Título de la pestaña', 'meta.title'], ['Descripción foto principal', 'hero.photo.alt'], ['Descripción foto bio', 'bio.photo.alt'],
-            ...d.fotos.items.map((x, i) => [`Descripción foto ${i + 1}`, `fotos.items.${i}.alt`])
-          ].map(([l, p]) => `<p><small class="hud">${l}</small><br>${T(p)}</p>`).join('')}</div>`
+        ? `<div class="book"><div class="book__f"><div class="seg">${['club', 'festival', 'private'].map(opt).join('')}</div>${fld('ui.date', 'date')}${fld('ui.place', 'text')}</div>
+          <div class="book__o"><div class="fld">${T('ui.message')}${T('ui.template', 'div', 'adm-msg')}<small class="adm-help">{tipo}, {fecha} y {lugar} se completan solos: no los borres.</small></div>
+          <div class="act"><span class="adm-wa" data-href="contacto.whatsapp">${T('ui.whatsappBtn', 'span', 'b b--go')}</span>${T('contacto.btnMail', 'span', 'b b--go')}${T('ui.copyEmail', 'span', 'b')}</div></div></div>`
         : `<div class="book"><div class="book__f"><div class="seg" role="group" aria-label="Tipo de fecha">${[['Club', 'club'], ['Festival', 'festival'], ['Privado', 'private']].map(([t, k], i) => `<button type="button" data-bt="${t}" aria-pressed="${!i}">${esc(d.ui[k])}</button>`).join('')}</div>
           <label class="fld"><span>${esc(d.ui.date)}</span><input id="bk-d" type="date"></label><label class="fld"><span>${esc(d.ui.place)}</span><input id="bk-p" type="text" autocomplete="off"></label></div>
           <div class="book__o"><label class="fld"><span>${esc(d.ui.message)}</span><textarea id="bk-m" rows="7"></textarea></label>
           <div class="act">${waA('b b--go')}<a class="b b--go" data-mail href="mailto:${esc(c.email)}">${esc(c.btnMail)}</a><button class="b" type="button" data-copy="email">${esc(d.ui.copyEmail)}</button></div></div></div>`;
       const contacto = sec('contacto', form + soc, 'section--last');
 
-      const dock = ed ? '' : `<nav class="dock" aria-label="Secciones">${IDS.slice(0, 4).map((k) => `<a href="#${k}">${esc(d[k].kicker)}</a>`).join('')}</nav>
+      const dock = ed ? `<nav class="dock">${links}</nav>` : `<nav class="dock" aria-label="Secciones">${IDS.slice(0, 4).map((k) => `<a href="#${k}">${esc(d[k].kicker)}</a>`).join('')}</nav>
         <div class="sheet" id="sheet" hidden><button class="sheet__x" type="button" data-sheet aria-label="Cerrar"></button><nav class="sheet__in" aria-label="Índice">${links}</nav></div>`;
 
       for (const k of ['tag', 'sheet', 'stream', 'clip', 'plate']) document.documentElement.style.setProperty('--t-' + k, JSON.stringify(String(d.ui[k])));

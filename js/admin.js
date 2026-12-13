@@ -124,7 +124,15 @@ const GITHUB_BRANCH = 'main';
     return c;
   };
 
+  /* Rótulos que en el sitio público dibuja el CSS: acá son texto editable en el mismo lugar */
+  const LABELS = { '.sh': 'tag', '.qp': 'stream', '.facts': 'sheet', '.vid': 'clip', '.m': 'plate' };
+
   function decorate() {
+    for (const [sel, k] of Object.entries(LABELS)) app.querySelectorAll(sel).forEach((el) => {
+      const s = document.createElement('span');
+      s.className = 'adm-lbl'; s.dataset.path = 'ui.' + k; s.textContent = S.data.ui[k];
+      el.prepend(s);
+    });
     app.querySelectorAll('[data-path]').forEach((e) => (e.contentEditable = true));
 
     app.querySelectorAll('[data-list]').forEach((l) => {
@@ -152,8 +160,9 @@ const GITHUB_BRANCH = 'main';
     });
 
     app.querySelectorAll('[data-href]').forEach((el) => {
-      btn(ctl(el), 'Link', 'Cambiar link', () => {
-        const u = prompt('Link (https://…):', S.get(S.data, el.dataset.href));
+      const wa = el.dataset.href === 'contacto.whatsapp';
+      btn(ctl(el), wa ? 'Número' : 'Link', wa ? 'Cambiar número' : 'Cambiar link', () => {
+        const u = prompt(wa ? 'Número de WhatsApp con código de país (ej. 549298…). Vacío oculta el botón.' : 'Link (https://…):', S.get(S.data, el.dataset.href));
         if (u !== null) { S.set(S.data, el.dataset.href, u.trim()); changed(); }
       });
     });
@@ -162,9 +171,14 @@ const GITHUB_BRANCH = 'main';
       const p = el.dataset.photo, o = S.get(S.data, p), kind = p.startsWith('hero') ? 'hero' : p.startsWith('bio') ? 'bio' : 'g';
       const t = document.createElement('div');
       t.className = 'adm-photo'; t.contentEditable = false;
-      t.innerHTML = `<button type="button">Cambiar foto</button><label>Encuadre <input type="range" min="0" max="100" value="${o.pos}"></label>`;
+      t.innerHTML = `<button type="button">Cambiar foto</button><button type="button" data-alt>Descripción</button><label>Encuadre <input type="range" min="0" max="100" value="${o.pos}"></label>`;
       t.querySelector('button').onclick = (e) => { e.stopPropagation(); pick((url) => { o.src = newPath(kind, url); changed(); }); };
       t.querySelector('input').oninput = (e) => { o.pos = +e.target.value; el.querySelector('img').style.objectPosition = `center ${o.pos}%`; mark(true); };
+      t.querySelector('[data-alt]').onclick = (e) => {
+        e.stopPropagation();
+        const v = prompt('Descripción de la foto (no se ve: la usan buscadores y lectores de pantalla):', o.alt);
+        if (v !== null) { o.alt = v.trim(); changed(); }
+      };
       el.append(t);
     });
   }
@@ -187,12 +201,16 @@ const GITHUB_BRANCH = 'main';
   // En edición los links no navegan (salvo el menú interno)
   app.addEventListener('click', (e) => {
     const a = e.target.closest('a');
-    if (a && !(a.getAttribute('href') || '').startsWith('#')) e.preventDefault();
+    if (a && (e.target.closest('[data-path]') || !(a.getAttribute('href') || '').startsWith('#'))) e.preventDefault();
   }, true);
 
   /* ---------- Controles ---------- */
   $('#gate-form').onsubmit = (e) => { e.preventDefault(); token = $('#token').value.trim(); $('#gate-err').textContent = ''; start(); };
   $('#pub').onclick = publish;
+  btn($('#bar'), 'Título de pestaña', 'Texto de la pestaña del navegador', () => {
+    const v = S.data && prompt('Título de la pestaña del navegador:', S.data.meta.title);
+    if (v) { S.data.meta.title = v.trim(); mark(true); }
+  });
   $('#disc').onclick = () => { if (confirm('¿Descartar todos los cambios sin publicar?')) load().catch((e) => status(e.message, true)); };
   $('#out').onclick = () => { localStorage.removeItem('fs_token'); location.reload(); };
   addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
