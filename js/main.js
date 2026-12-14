@@ -3,6 +3,7 @@
   if (!S || S.edit) return;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const fmt = (ms) => { const s = Math.floor((ms || 0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const MSG = (k) => (S.data?.ui?.msg || S.DEFAULT.ui.msg)[k];
   const A = { w: null, i: -1, ready: false, dur: 0, f: null };
   let io, io2, mo = null;
 
@@ -17,11 +18,12 @@
 
   /* ---------- Audio ---------- */
   const items = () => S.data.soundcloud.items;
+  const conAudio = () => items().find((t) => t.url)?.url || S.data.soundcloud.url;
   const open = (u) => window.open(u || S.data.soundcloud.url, '_blank', 'noopener');
   const setUI = () => {
     const t = items().length ? items()[A.i] : A.now;
     $$('.trk').forEach((r) => r.classList.toggle('is-on', +r.dataset.i === A.i));
-    $$('[data-now]').forEach((e) => (e.textContent = t ? t.title : 'Play'));
+    $$('[data-now]').forEach((e) => (e.textContent = t ? t.title : MSG('play')));
     if (t) $$('[data-hero-t]').forEach((e) => (e.textContent = t.title));
   };
   const prog = (rel, cur) => {
@@ -31,10 +33,12 @@
   };
   const play = (i) => {
     const it = items();
-    if (!A.w || !A.ready) { A.want = true; preload(); return toast(A.fail ? 'No se pudo cargar el audio' : 'Cargando audio…'); }
+    if (!conAudio()) return toast(MSG('noAudio'));
+    if (!A.w || !A.ready) { A.want = i; toast(MSG('loading')); return preload(); }
     if (!it.length) return A.w.toggle();   // sin lista propia: suena el perfil
     i = i === 'cur' ? (A.i < 0 ? 0 : A.i) : +i;
     i = (i + it.length) % it.length;
+    if (!it[i].url) return toast(MSG('noTrackAudio'));
     if (i === A.i) return A.w.toggle();
     if (A.i < 0 && i === 0 && A.pre) { A.i = 0; setUI(); return A.w.play(); }
     A.i = i; A.pre = false; setUI(); prog(0, 0);
@@ -42,9 +46,16 @@
   };
   const step = (n) => (items().length ? play((A.i < 0 ? 0 : A.i) + n) : A.w && A.ready && (n > 0 ? A.w.next() : A.w.prev()));
   const pause = () => A.w && A.ready && A.w.pause();
+  /* Si SoundCloud falla o tarda, se descarta el reproductor y el próximo toque reintenta */
+  const reset = () => {
+    clearTimeout(A.to); A.f?.remove();
+    Object.assign(A, { f: null, w: null, ready: false, want: null, i: -1, dur: 0 });
+    document.body.classList.remove('is-play');
+    toast(MSG('audioFail'));
+  };
   const bind = (f) => {
     const W = (A.w = window.SC.Widget(f)), E = window.SC.Widget.Events;
-    W.bind(E.READY, () => { if (!A.ready) { A.ready = true; A.pre = true; setVol(); if (A.want) { A.want = false; play('cur'); } } });
+    W.bind(E.READY, () => { clearTimeout(A.to); if (!A.ready) { A.ready = true; A.pre = true; setVol(); if (A.want != null) { const w = A.want; A.want = null; play(w); } } });
     W.bind(E.PLAY, () => {
       setVol();
       document.body.classList.add('is-play');
@@ -53,19 +64,21 @@
     W.bind(E.PAUSE, () => document.body.classList.remove('is-play'));
     W.bind(E.FINISH, () => { if (items().length) step(1); });   // en el perfil, el widget pasa solo al siguiente
     W.bind(E.PLAY_PROGRESS, (e) => prog(e.relativePosition, e.currentPosition));
-    W.bind(E.ERROR, () => { A.ready = false; });
+    W.bind(E.ERROR, () => reset());
   };
   const preload = () => {
-    const url = items()[0]?.url || S.data.soundcloud.url;
+    const url = conAudio();
     if (!url || A.f) return;
     const f = (A.f = document.createElement('iframe'));
     f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=false&hide_related=true&show_comments=false&visual=false';
     f.title = 'SoundCloud'; f.allow = 'autoplay'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
     f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
     document.body.append(f);
+    A.to = setTimeout(reset, 12000);
+    if (window.SC) return bind(f);
     const s = document.createElement('script');
     s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = () => bind(f);
-    s.onerror = () => { A.fail = true; toast('No se pudo cargar el audio'); };
+    s.onerror = () => { s.remove(); reset(); };
     document.head.append(s);
   };
 
@@ -77,7 +90,7 @@
   const addVol = () => {
     const q = $('.qp');
     if (!q || $('.qp__v', q)) return;
-    const v = Object.assign(document.createElement('input'), { type: 'range', className: 'qp__v', min: 0, max: 100, value: vol, ariaLabel: 'Volumen' });
+    const v = Object.assign(document.createElement('input'), { type: 'range', className: 'qp__v', min: 0, max: 100, value: vol, ariaLabel: MSG('volume') });
     v.style.setProperty('--v', vol + '%');
     q.append(v);
   };
@@ -90,7 +103,7 @@
   };
   const mark = (id) => {
     $$('.nav__l a,.sheet__in a,.dock a').forEach((a) => a.classList.toggle('is-on', a.hash === '#' + id));
-    const c = $('.nav__cta'); if (c) c.hidden = id === 'contacto';
+    const c = $('.nav__cta'); if (c) c.hidden = id === 'contacto' || !$('#contacto');
     ind();
   };
   const sheet = (v) => { $('#sheet').hidden = !v; $('.dock__i').setAttribute('aria-expanded', v); };
@@ -127,9 +140,9 @@
     const k = b.dataset.copy, d = S.data, o = b.textContent;
     try {
       await copyText(k === 'short' ? d.fotos.bioCorta : k === 'full' ? d.bio.paragraphs.join('\n\n') : d.contacto.email);
-      b.textContent = 'COPIADO ✓'; b.classList.add('is-done'); toast('Copiado');
+      b.textContent = MSG('copiedBtn'); b.classList.add('is-done'); toast(MSG('copied'));
       setTimeout(() => { b.textContent = o; b.classList.remove('is-done'); }, 1600);
-    } catch { toast('No se pudo copiar'); }
+    } catch { toast(MSG('copyFail')); }
   };
   const T4 = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc = (u) => { let c = -1; for (let i = 0; i < u.length; i++) c = T4[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
@@ -147,17 +160,17 @@
   };
   const doZip = async (b) => {
     const o = b.textContent, d = S.data, enc = new TextEncoder();
-    b.disabled = true; b.textContent = 'ARMANDO…';
+    b.disabled = true; b.textContent = MSG('zipBusy');
     try {
       const files = [];
       for (const [i, p] of d.fotos.items.entries()) {
         const r = await fetch(S.src(p.src)); if (!r.ok) throw 0;
-        files.push({ n: `fotos/franco-sanchez-${i + 1}.jpg`, d: new Uint8Array(await r.arrayBuffer()) });
+        files.push({ n: `fotos/${S.slug(d.hero)}-${i + 1}.jpg`, d: new Uint8Array(await r.arrayBuffer()) });
       }
       files.push({ n: 'bio-corta.txt', d: enc.encode(d.fotos.bioCorta) }, { n: 'bio-completa.txt', d: enc.encode(d.bio.paragraphs.join('\n\n')) }, { n: 'contacto.txt', d: enc.encode(d.contacto.email) });
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(zip(files)), download: 'franco-sanchez-presskit.zip' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(zip(files)), download: `${S.slug(d.hero)}-presskit.zip` });
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    } catch { toast('No se pudo armar el .zip'); }
+    } catch { toast(MSG('zipFail')); }
     b.disabled = false; b.textContent = o;
   };
 
@@ -166,19 +179,21 @@
   const bk = { t: 'Club' };
   const bkMsg = () => {
     const d = $('#bk-d').value, p = $('#bk-p').value.trim();
-    const v = { tipo: S.data.ui[TX[bk.t][1]], fecha: d ? ' el ' + d.split('-').reverse().join('/') : '', lugar: p ? ' en ' + p : '' };
-    $('#bk-m').value = S.data.ui.template.replace(/\{(tipo|fecha|lugar)\}/g, (_, k) => v[k]);
+    const v = { tipo: S.data.ui[TX[bk.t][1]], fecha: d ? (' ' + MSG('on') + ' ') + d.split('-').reverse().join('/') : '', lugar: p ? (' ' + MSG('in') + ' ') + p : '' };
+    if (!bk.edited) $('#bk-m').value = S.data.ui.template.replace(/\{(tipo|fecha|lugar)\}/g, (_, k) => v[k]);
     bkLinks();
   };
   const bkLinks = () => {
     const m = encodeURIComponent($('#bk-m').value), wa = $('[data-wa]');
     if (wa) wa.href = `https://wa.me/${S.wa()}?text=${m}`;
-    $('[data-mail]').href = `mailto:${S.data.contacto.email}?subject=${encodeURIComponent('Booking ' + S.data.ui[TX[bk.t][0]])}&body=${m}`;
+    const ml = $('[data-mail]');
+    if (ml) ml.href = `mailto:${S.data.contacto.email}?subject=${encodeURIComponent(MSG('subject') + ' ' + S.data.ui[TX[bk.t][0]])}&body=${m}`;
   };
 
   /* ---------- Eventos ---------- */
   document.addEventListener('click', (e) => {
     const t = e.target, q = (s) => t.closest(s); let el;
+    if (q('a[target="_blank"][href="#"]')) { e.preventDefault(); return toast(MSG('noLink')); }
     if ((el = q('[data-play]'))) play(el.dataset.play);
     else if ((el = q('[data-step]'))) step(+el.dataset.step);
     else if ((el = q('[data-seek],.qp__w'))) { const r = el.getBoundingClientRect(); if (A.w && A.dur) A.w.seekTo((A.dur * (e.clientX - r.left)) / r.width); }
@@ -194,7 +209,7 @@
   });
   document.addEventListener('input', (e) => {
     if (e.target.matches('.qp__v')) { vol = +e.target.value; e.target.style.setProperty('--v', vol + '%'); return setVol(); }
-    if (e.target.id === 'bk-d' || e.target.id === 'bk-p') bkMsg(); else if (e.target.id === 'bk-m') bkLinks();
+    if (e.target.id === 'bk-d' || e.target.id === 'bk-p') bkMsg(); else if (e.target.id === 'bk-m') { bk.edited = !!e.target.value.trim(); bkLinks(); }
   });
   document.addEventListener('keydown', (e) => {
     if (!mo) return e.key === 'Escape' && $('#sheet') && sheet(false);
@@ -230,7 +245,7 @@
       document.readyState === 'complete' ? preload() : addEventListener('load', preload);
     } catch (e) {
       console.error('Error al iniciar el sitio:', e);
-      document.getElementById('app').innerHTML = '<p style="padding:40px">No se pudo mostrar el contenido. Probá recargar en unos minutos.</p>';
+      document.getElementById('app').innerHTML = '<p style="padding:40px">' + MSG('loadFail') + '</p>';
     }
   });
 })();

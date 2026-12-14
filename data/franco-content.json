@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "Franco Sánchez | DJ Indie Dance | Press Kit",
+    "description": "Franco Sánchez, DJ de General Roca (Alto Valle). Indie Dance oscuro, groove pesado y drops bien marcados."
+  },
+  "hero": {
+    "name1": "Franco",
+    "name2": "Sánchez",
+    "tag": "Indie Dance oscuro. Groove pesado. Drops bien marcados.",
+    "lead": "DJ de General Roca, con base en el Alto Valle.",
+    "btn1": "Escuchar",
+    "btn2": "Booking",
+    "photo": {
+      "src": "assets/hero-1797145212801.jpg",
+      "alt": "Retrato de Franco Sánchez",
+      "pos": 68
+    }
+  },
+  "bio": {
+    "kicker": "Bio",
+    "title": "Bio",
+    "paragraphs": [
+      "Franco Sánchez es un DJ de General Roca, con base en el Alto Valle, con un sonido centrado en el Indie Dance oscuro, groove pesado y drops bien marcados.",
+      "También incursiona en el Progressive House y el Melodic Techno, aunque su identidad se apoya principalmente en ritmos oscuros, sonidos profundos y una fuerte presencia del groove.",
+      "Ha sumado experiencias en clubes del Alto Valle y presentaciones como invitado, además de experiencias en Buenos Aires Capital. Ha trabajado junto a productoras como Black Beat, Natural Swing, B2B Sessions y One More, y ha compartido cabina con artistas como Martin Angrissano, Caitto, Gueva, Mayro y Nicolás Van Orton.",
+      "Su propuesta busca un balance entre groove, energía y una estética underground, consolidando una identidad propia dentro de la escena regional."
+    ],
+    "photo": {
+      "src": "assets/bio.jpg",
+      "alt": "Franco Sánchez mezclando en un club",
+      "pos": 0
+    },
+    "facts": [
+      {
+        "k": "Sonido",
+        "v": "Indie Dance oscuro"
+      },
+      {
+        "k": "También toca",
+        "v": "Progressive House y Melodic Techno"
+      },
+      {
+        "k": "Base",
+        "v": "General Roca, Alto Valle"
+      },
+      {
+        "k": "Presentaciones",
+        "v": "Clubes del Alto Valle y Buenos Aires Capital"
+      }
+    ],
+    "productorasTitle": "Productoras",
+    "productoras": [
+      "Black Beat",
+      "Natural Swing",
+      "B2B Sessions",
+      "One More"
+    ],
+    "lineupTitle": "Cabinas",
+    "lineup": [
+      "Martin Angrissano",
+      "Caitto",
+      "Gueva",
+      "Mayro",
+      "Nicolás Van Orton"
+    ],
+    "plazas": [
+      "Alto Valle",
+      "General Roca",
+      "Buenos Aires"
+    ]
+  },
+  "soundcloud": {
+    "kicker": "Audio",
+    "title": "Audio",
+    "sub": "Sets y producciones de Franco.",
+    "url": "https://soundcloud.com/franco-sanchez-24",
+    "cardTitle": "Franco Sánchez en SoundCloud",
+    "cardText": "Todos sus sets y temas.",
+    "btn": "Abrir perfil",
+    "items": []
+  },
+  "videos": {
+    "kicker": "Live",
+    "title": "Live",
+    "sub": "Franco en cabina.",
+    "items": [
+      {
+        "type": "youtube",
+        "id": "_tayvW2OtJo",
+        "short": true
+      },
+      {
+        "type": "youtube",
+        "id": "ulpDMl9_QSM",
+        "short": true
+      }
+    ]
+  },
+  "canales": {
+    "kicker": "Canales",
+    "title": "Canales",
+    "sub": "Sets y producciones subidos por las productoras.",
+    "cardText": "Sets y producciones de Franco en su canal.",
+    "items": [
+      {
+        "nombre": "Natural Swing",
+        "link": ""
+      },
+      {
+        "nombre": "Black Beat",
+        "link": ""
+      },
+      {
+        "nombre": "B2B Sessions",
+        "link": ""
+      },
+      {
+        "nombre": "One More",
+        "link": ""
+      }
+    ]
+  },
+  "fotos": {
+    "kicker": "Press",
+    "title": "Press",
+    "sub": "Bio, fotos en alta y datos para prensa.",
+    "bioCorta": "Franco Sánchez es DJ de General Roca, Alto Valle. Su sonido va del Indie Dance oscuro al Progressive House y el Melodic Techno, con groove pesado y drops marcados. Tocó en clubes del Alto Valle y Buenos Aires, y compartió cabina con Martin Angrissano, Caitto y Gueva.",
+    "items": [
+      {
+        "src": "assets/g-pantallas.jpg",
+        "alt": "Franco Sánchez en cabina con su nombre en las pantallas",
+        "pos": 50
+      },
+      {
+        "src": "assets/g-verde.jpg",
+        "alt": "Franco Sánchez mezclando con luz verde",
+        "pos": 0
+      },
+      {
+        "src": "assets/g-azul.jpg",
+        "alt": "Franco Sánchez en cabina con luces azules",
+        "pos": 50
+      },
+      {
+        "src": "assets/g-exterior.jpg",
+        "alt": "Franco Sánchez mezclando al aire libre de noche",
+        "pos": 42
+      }
+    ]
+  },
+  "contacto": {
+    "kicker": "Booking",
+    "title": "Booking",
+    "sub": "Fechas, colaboraciones y prensa.",
+    "email": "fsanchezbooking@gmail.com",
+    "whatsapp": "",
+    "btnMail": "Escribir por mail",
+    "instagram": "https://www.instagram.com/frsanchez_/",
+    "instagramLabel": "Instagram @frsanchez_",
+    "btnSc": "SoundCloud"
+  },
+  "footer": "© 2026 Franco Sánchez",
+  "ui": {
+    "strip": "GENERAL ROCA, AR · INDIE DANCE / PROG HOUSE / MELODIC TECHNO",
+    "loc": "[LOC // 39°01'S 67°35'W] [FS_EPK // 2026]",
+    "plazasTitle": "Plazas",
+    "email": "Email",
+    "instagram": "Instagram",
+    "soundcloud": "SoundCloud",
+    "copyShort": "Copiar bio corta",
+    "copyFull": "Copiar bio completa",
+    "zip": "Bajar todo (.zip)",
+    "menu": "[MENU / INFO]",
+    "listen": "ESCUCHAR ↗",
+    "soon": "PRONTO",
+    "dl": "[ DESCARGAR HD ↓ ]",
+    "club": "Club",
+    "festival": "Festival",
+    "private": "Privado",
+    "clubText": "una fecha en club",
+    "festivalText": "una fecha en festival",
+    "privateText": "un evento privado",
+    "date": "Fecha",
+    "place": "Lugar",
+    "message": "Mensaje",
+    "template": "Hola Franco, quería consultar disponibilidad para {tipo}{fecha}{lugar}. ¿Me pasás cachet y condiciones? Gracias.",
+    "whatsappBtn": "WhatsApp",
+    "copyEmail": "Copiar email",
+    "tag": "FS_EPK",
+    "sheet": "TECH SPEC SHEET",
+    "stream": "[AUDIO_STREAM]",
+    "clip": "CLIP",
+    "plate": "PLATE",
+    "msg": {
+      "noAudio": "Todavía no hay audio",
+      "loading": "Cargando audio…",
+      "noTrackAudio": "Este tema todavía no tiene audio",
+      "audioFail": "No se pudo cargar el audio. Tocá play para reintentar.",
+      "copied": "Copiado",
+      "copiedBtn": "COPIADO ✓",
+      "copyFail": "No se pudo copiar",
+      "zipBusy": "ARMANDO…",
+      "zipFail": "No se pudo armar el .zip",
+      "noLink": "Todavía no hay un link cargado",
+      "loadFail": "No se pudo mostrar el contenido. Probá recargar en unos minutos.",
+      "play": "Play",
+      "volume": "Volumen",
+      "on": "el",
+      "in": "en",
+      "subject": "Booking"
+    }
+  },
+  "theme": {
+    "accent": "#d4ff00",
+    "bg": "#080809",
+    "surface": "#0e0e10",
+    "text": "#f2f2f0",
+    "font": "original",
+    "saved": [
+      {
+        "accent": "#d4ff00",
+        "bg": "#080809",
+        "surface": "#0e0e10",
+        "text": "#f2f2f0",
+        "font": "original"
+      }
+    ]
+  }
+}
