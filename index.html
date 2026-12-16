@@ -2,18 +2,40 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <style>html,body{background:#0a0a0b;color:#e9e6df;margin:0}</style>
+  <style>html,body{background:#09090c;color:#f3f1f4;margin:0;}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Franco Sánchez | DJ Indie Dance | Press Kit</title>
-  <meta name="description" content="Franco Sánchez, DJ de General Roca (Alto Valle). Indie Dance oscuro, groove pesado y drops bien marcados.">
-  <meta name="theme-color" content="#080809">
-  <link rel="stylesheet" href="css/styles.css?v=d64ef22e">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Editar | Franco Sánchez</title>
+  <link rel="stylesheet" href="../css/styles.css?v=d64ef22e">
+  <link rel="stylesheet" href="../css/admin.css?v=e60e1d87">
 </head>
-<body>
-  <div id="app"><noscript>Este sitio necesita JavaScript para mostrar el contenido.</noscript></div>
-  <script>window.BASE_PATH = './';</script>
-  <script src="js/theme.js?v=122004c7"></script>
-  <script src="js/renderer.js?v=454dbfa5"></script>
-  <script src="js/main.js?v=047e8282"></script>
+<body class="is-admin">
+  <div id="app"></div>
+
+  <!-- Acceso con token -->
+  <div class="gate" id="gate" hidden>
+    <form id="gate-form" class="gate__box">
+      <h1>Editar sitio</h1>
+      <p>Pegá tu token de GitHub para entrar. Se guarda solo en este navegador.</p>
+      <div id="repo-f" hidden><input id="owner" placeholder="Usuario de GitHub" autocomplete="off"><input id="repo" placeholder="Nombre del repositorio" autocomplete="off"></div>
+      <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" required>
+      <button class="btn btn--primary" type="submit">[ Entrar → ]</button>
+      <p class="gate__err" id="gate-err" role="alert"></p>
+    </form>
+  </div>
+
+  <!-- Barra de publicación -->
+  <div class="bar" id="bar" hidden>
+    <span class="bar__st" id="st">Cargando…</span>
+    <button type="button" id="disc" disabled>Descartar</button>
+    <button type="button" id="pub" class="is-main" disabled>Publicar cambios</button>
+    <a href="../" target="_blank" rel="noopener">Ver sitio público</a>
+    <button type="button" id="out">Cerrar sesión</button>
+  </div>
+
+  <script>window.BASE_PATH = '../';</script>
+  <script src="../js/theme.js?v=122004c7"></script>
+  <script src="../js/renderer.js?v=454dbfa5"></script>
+  <script src="../js/admin.js?v=9ac1e9e1"></script>
 </body>
 </html>
