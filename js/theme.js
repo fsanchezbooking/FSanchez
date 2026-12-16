@@ -8,6 +8,7 @@
     'Cyan Cyberpunk': ['#00f0ff', '#05080d', '#0c121b', '#e8f6fa'],
     'Violeta Melódico': ['#a970ff', '#0a0710', '#140f1f', '#f1ecf9'],
     'Ámbar Industrial': ['#ffb000', '#0b0a08', '#16140f', '#f4efe4'],
+    'Warm Obsidian': ['#d98a4e', '#0b0908', '#14110f', '#f2eae1'],
     'Monocromo Blanco': ['#ffffff', '#080808', '#121212', '#ededed']
   };
   /* nombre, títulos, textos, mono, escala de títulos, consulta a Google Fonts */
@@ -17,6 +18,7 @@
     melodic: ['Melodic / Futuristic', 'Unbounded', 'Inter', '', .48, 'Unbounded:wght@700;900&family=Inter:wght@400;500;600;700'],
     berlin: ['Berlin Techno', 'Syncopate', 'JetBrains Mono', 'JetBrains Mono', .45, 'Syncopate:wght@700&family=JetBrains+Mono:wght@400;500;700'],
     acid: ['Acid / Hard Techno', 'Chakra Petch', 'Space Mono', 'Space Mono', .72, 'Chakra+Petch:wght@700&family=Space+Mono:wght@400;700'],
+    progressive: ['Progressive / Nocturnal', 'Cormorant Garamond', 'Plus Jakarta Sans', 'IBM Plex Mono', .8, 'Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500'],
     rave: ['Underground / Rave', 'Archivo Black', 'DM Sans', '', .6, 'Archivo+Black&family=DM+Sans:wght@400;500;600;700']
   };
   const hex = (v) => /^#[0-9a-f]{6}$/i.test(v);
@@ -34,6 +36,7 @@
     st.setProperty('--font-body', `"${f[2]}",system-ui,sans-serif`);
     st.setProperty('--m', f[3] ? `"${f[3]}",monospace` : 'ui-monospace,monospace');
     st.setProperty('--ds', f[4]);
+    document.documentElement.dataset.preset = f === FONTS.progressive ? 'progressive' : '';
     let l = document.getElementById('gf');
     if (!l) { l = document.createElement('link'); l.id = 'gf'; l.rel = 'stylesheet'; document.head.append(l); }
     const url = `https://fonts.googleapis.com/css2?family=${f[5]}&display=swap`;

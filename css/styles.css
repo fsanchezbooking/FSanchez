@@ -342,3 +342,39 @@ h2{font-size:calc(clamp(76px,17vw,200px)*var(--ds))}
 
 /* Escritorio: el nombre se parte por palabra, no por letra (min-content + overflow-wrap:anywhere lo rompía) */
 @media(min-width:761px){.hero__name{overflow-wrap:normal}}
+
+/* ===== Progressive: solo se activa con theme.font = "progressive" ===== */
+:root[data-preset="progressive"]{
+--warm:color-mix(in srgb,var(--ac) 28%,transparent);--cream:color-mix(in srgb,var(--ac) 28%,var(--fg));
+& body{line-height:1.65;background:radial-gradient(70% 55% at 85% 0,color-mix(in srgb,var(--ac) 8%,transparent),transparent) fixed,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='420' fill='none' stroke='%23d98a4e' stroke-opacity='.08'%3E%3Cpath d='M0 60C100 20 200 20 300 60S500 100 600 60M0 130C100 70 200 110 300 130S500 190 600 130M0 260C100 230 200 190 300 260S500 290 600 260M0 350C100 300 200 330 300 350S500 400 600 350'/%3E%3C/svg%3E") var(--bg)}
+& body::after{opacity:.035}
+.section,#bio{background:none}
+.section::before,.section::after,.sh::before,.hero::before,.hero__photo::before,.vid::after,.prof::after,.qp::before,.vid::before,.m::before,.facts::before,.nav__mark::before{content:none}
+.hero__photo .hud{display:none}
+.lnk--cta,.nav__cta,.b,.dl,.qp,.prof,.video__cover,.m img,.ficha__photo img,.fld input,.fld textarea{border-radius:3px!important}
+& h2,.hero__name,.prof__t,.ig b{font-weight:600;letter-spacing:.02em}
+& h2{font-size:calc(clamp(52px,8vw,120px)*var(--ds));line-height:1}
+.bio__text .lead{font:500 clamp(26px,2.6vw,36px)/1.35 var(--d)}
+.hero__photo{border:0}
+.hero__photo img,.m img,.ficha__photo img{filter:none}
+.hero__photo::after{inset:auto 0 0;height:38%;background:linear-gradient(transparent,var(--bg))}
+.qp,.prof{border-color:var(--warm)}
+.qp{padding-top:0}
+.lnk--cta{background:var(--cream);border-color:var(--cream);color:var(--bg)}
+.lnk--cta:hover{background:var(--ac);border-color:var(--ac)}
+.m,.vid{border:0;padding:0;background:none}
+.m:hover img{opacity:.85}
+.section__sub{margin-bottom:48px}
+@media(min-width:761px){
+ .hero__photo{top:52px;left:0;right:auto;bottom:0;width:42vw;border-right:1px solid var(--line)}
+ .hero__in{margin-left:42vw;padding:88px 4vw 40px}
+ .hero__mid{max-width:36ch}
+ .hero__name{width:auto;font-size:calc(clamp(64px,9vw,150px)*var(--ds))}
+ .strip{border:0;background:none;padding:0}
+ .section{padding:120px 0}
+}
+@media(max-width:760px){
+ .hero__photo{margin:0;height:62svh}
+ .hero__name{font-size:calc(22vw*var(--ds))}
+}
+}
