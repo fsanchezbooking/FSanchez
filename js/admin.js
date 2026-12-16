@@ -269,9 +269,12 @@ async function findRepo() {
   /* ---------- Apariencia ---------- */
   const MAX = 4;   // diseños guardados por sitio
   const LBL = { accent: 'Color principal / efectos', bg: 'Fondo', surface: 'Tarjetas / paneles', text: 'Texto' };
+  /* Estilos de un toque: cambian colores + tipografía juntos */
+  const STYLES = [['Original', Theme.DEF], ['Progressive', { accent: '#d98a4e', bg: '#0b0908', surface: '#14110f', text: '#f2eae1', font: 'progressive' }]];
   const pn = document.createElement('aside');
   pn.className = 'apa'; pn.hidden = true;
-  pn.innerHTML = `<h3>Paletas</h3><div class="apa__g">${Object.entries(Theme.PRESETS).map(([n, p]) => `<button type="button" data-pre="${n}"><i style="background:${p[0]}"></i>${n}</button>`).join('')}</div>
+  pn.innerHTML = `<h3>Estilos</h3><div class="apa__g">${STYLES.map(([n, s], i) => `<button type="button" data-sty="${i}"><i style="background:${s.accent}"></i>${n}</button>`).join('')}</div>
+    <h3>Paletas</h3><div class="apa__g">${Object.entries(Theme.PRESETS).map(([n, p]) => `<button type="button" data-pre="${n}"><i style="background:${p[0]}"></i>${n}</button>`).join('')}</div>
     <h3>Ajuste propio</h3>${Theme.KEYS.map((k) => `<label>${LBL[k]}<span><input type="color" data-c="${k}"><input type="text" data-c="${k}" maxlength="7" aria-label="HEX ${LBL[k]}"></span></label>`).join('')}
     <h3>Tipografías</h3><div class="apa__g">${Object.entries(Theme.FONTS).map(([k, f]) => `<button type="button" data-font="${k}">${f[0]}<small>${f[1]} + ${f[2]}</small></button>`).join('')}</div>
     <h3>Mis diseños</h3><small class="apa__hint">Guardá hasta ${MAX} combinaciones de colores y tipografía y cambiá entre ellas con un toque. Se guardan al publicar.</small><div class="apa__g apa__s" data-slots></div>
@@ -295,12 +298,14 @@ async function findRepo() {
     const t = S.data.theme;
     pn.querySelectorAll('[data-c]').forEach((i) => { if (i !== document.activeElement) i.value = t[i.dataset.c]; });
     pn.querySelectorAll('[data-font]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.font === t.font));
+    pn.querySelectorAll('[data-sty]').forEach((b) => b.setAttribute('aria-pressed', same(STYLES[+b.dataset.sty][1], t)));
     slots();
   };
   const setT = (o) => { S.data.theme = { ...S.data.theme, ...o }; Theme.apply(S.data.theme); mark(true); sync(); };
   pn.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const ds = b.dataset, list = saved();
+    if ('sty' in ds) { setT(snap(STYLES[+ds.sty][1])); return; }
     if ('use' in ds) { if (list[+ds.use]) setT(snap(list[+ds.use])); return; }
     if ('add' in ds) { if (list.length < MAX) setT({ saved: [...list, snap(S.data.theme)] }); return; }
     if ('upd' in ds) { list[+ds.upd] = snap(S.data.theme); setT({ saved: list }); return; }
