@@ -208,7 +208,7 @@
 
       const nav = `<nav class="nav" aria-label="Secciones"><a class="nav__mark" href="#top">${esc(d.hero.name1)} ${esc(d.hero.name2)}</a>
         ${ed ? T('ui.menu', 'span', 'nav__m') : `<button class="nav__m dock__i" type="button" data-sheet aria-expanded="false">${esc(d.ui.menu)}</button>`}<div class="nav__l">${links}<i class="nav__i"></i></div>
-        <div class="nav__r">${ed ? '' : '<button class="nav__st"'+au+' type="button" data-play="cur"><span class="eq"></span><span data-now>${esc(d.ui.msg.play)}</span></button>'}<a class="nav__cta"${off(has.contacto)} href="#contacto">${T('contacto.kicker')}</a></div></nav>`;
+        <div class="nav__r">${ed ? '' : '<button class="nav__st"'+au+' type="button" data-play="cur"><span class="eq"></span><span data-now>'+esc(d.ui.msg.play)+'</span></button>'}<a class="nav__cta"${off(has.contacto)} href="#contacto">${T('contacto.kicker')}</a></div></nav>`;
 
       const trk = (t, i) => `<li class="trk" data-item data-href="soundcloud.items.${i}.url" data-i="${i}"><span class="trk__n">${String.fromCharCode(65 + (i >> 2))}${(i % 4) + 1}</span>
         <span class="trk__t" data-path="soundcloud.items.${i}.title">${esc(t.title)}</span><span class="trk__m" data-path="soundcloud.items.${i}.meta">${esc(t.meta)}</span>

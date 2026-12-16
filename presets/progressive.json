@@ -1,0 +1,38 @@
+{
+  "name": "Progressive / Nocturnal",
+  "desc": "Editorial técnico: grotesk firme, líneas de 1px y foto limpia.",
+  "theme": {
+    "accent": "#ffffff",
+    "bg": "#08080a",
+    "surface": "#101014",
+    "text": "#ededeb",
+    "font": "progressive",
+    "sizeTitle": 1,
+    "sizeText": 1,
+    "style": {
+      "radius": "2px",
+      "gridOpacity": "0%",
+      "gridSize": "96px",
+      "noise": "0",
+      "plus": "",
+      "corners": "0",
+      "bracketOpen": "",
+      "bracketClose": "",
+      "tagOpen": "0",
+      "tagMid": " — ",
+      "tagClose": "",
+      "tagDisplay": "none",
+      "labelsDisplay": "none",
+      "playerPad": "0px",
+      "photoFilter": "contrast(1.08)",
+      "photoHover": "none",
+      "titleWeight": "700",
+      "titleCase": "uppercase",
+      "titleTrack": "-0.01em",
+      "glow": "0%",
+      "lineOpacity": "10%",
+      "mutedOpacity": "57%",
+      "space": "1"
+    }
+  }
+}

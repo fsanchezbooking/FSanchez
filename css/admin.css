@@ -94,3 +94,14 @@ body.no-tips .adm-tip{display:none}
 .apa .apa__tools button{min-width:28px;min-height:28px;padding:0;font-size:13px;line-height:1}
 .apa .apa__tools button:hover{background:var(--ac);color:var(--on-accent);border-color:var(--ac)}
 .apa .apa__tools button[data-del]:hover{background:var(--err);border-color:var(--err)}
+
+/* Tamaños */
+.apa .apa__r{align-items:center}
+.apa input[type=range]{flex:1;min-width:0;height:32px;padding:0;border:0;background:none;accent-color:var(--ac);cursor:pointer}
+.apa output{min-width:44px;text-align:right;font:500 12px var(--m)}
+.apa .apa__r button{min-height:32px;min-width:40px;padding:0 6px;font-size:11px}
+
+/* Lista de tipografías con muestra */
+.apa__f{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:330px;overflow-y:auto;overscroll-behavior:contain}
+.apa .apa__f button{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px;text-align:left}
+.apa__f b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:22px;font-weight:900;font-synthesis:none;line-height:1.3;text-transform:uppercase}
